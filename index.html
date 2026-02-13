@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>For You 💖</title>
+
+<style>
+:root{
+  --bg1:#ffe4ec;
+  --bg2:#ffd6e0;
+  --primary:#ff4d6d;
+  --soft:#ffb3c1;
+  --text:#6a1b2e;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+}
+
+.card{
+  width:92%;
+  max-width:420px;
+  padding:30px;
+  background:white;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,0.15);
+  position:relative;
+  overflow:hidden;
+}
+
+.screen{display:none;}
+.screen.active{display:block;}
+
+h1{margin:10px 0;color:var(--text);}
+p{color:#7a2b3a;}
+
+.btn{
+  padding:12px 20px;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+  cursor:pointer;
+  transition:transform .2s ease, left .2s ease, top .2s ease;
+}
+
+.primary{background:var(--primary);color:white;}
+.soft{background:var(--soft);color:var(--text);}
+
+.row{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-top:20px;
+}
+
+/* image cards */
+.imageRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.imgCard {
+  width: 45%;
+  max-width: 150px;
+  aspect-ratio: 3/4;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.imgCard img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imgCard:hover {
+  transform: scale(1.05);
+  transition: 0.3s ease;
+}
+
+/* Full screen reveal */
+.fullReveal{
+  position:fixed;
+  inset:0;
+  background:black;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .5s ease;
+  padding:20px;
+}
+
+.fullReveal.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.fullReveal .frame{
+  max-width:95vw;
+  max-height:90vh;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+}
+
+.fullReveal img{
+  width:100%;
+  height:auto;
+  max-height:90vh;
+  object-fit:contain;
+  display:block;
+}
+
+/* Question area */
+.questionWrap{
+  position:relative;
+  width:100%;
+  height:160px;
+  margin-top:20px;
+  overflow:hidden;
+}
+
+/* hearts */
+.hearts{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+
+.heart{
+  position:absolute;
+  font-size:24px;
+  animation:float 3s linear forwards;
+}
+
+@keyframes float{
+  from{
+    transform:translateY(20px) scale(1);
+    opacity:1;
+  }
+  to{
+    transform:translateY(-200px) scale(1.6);
+    opacity:0;
+  }
+}
+</style>
+
+</head>
+
+<body>
+<div class="card">
+
+<!-- Screen 1 -->
+
+<section class="screen active">
+  <h1>Hey you 😊</h1>
+  <p>I made something small for you.</p>
+  <button class="btn primary next">Open it</button>
+</section>
+
+<!-- Screen 2 -->
+
+<section class="screen">
+  <h1>You make my days better 💫</h1>
+  <p>And I really enjoy spending time with you.</p>
+  <button class="btn primary next">One more thing…</button>
+</section>
+
+<section class="screen">
+  <h1>Individually…</h1>
+
+  <div class="imageRow">
+    <div class="imgCard">
+      <img src="her.jpg" alt="Her">
+    </div>
+
+    <div class="imgCard">
+      <img src="me.jpg" alt="Me">
+    </div>
+  </div>
+
+  <p>Okay… individually hot 😌</p>
+  <button class="btn primary" id="seeTogether">See us together</button>
+</section>
+
+<!-- Screen 4: Valentine question -->
+
+<section class="screen">
+  <h1>So… 💖</h1>
+  <p>Will you be my Valentine?</p>
+
+  <div class="questionWrap" id="questionWrap">
+    <div class="row" id="btnRow">
+      <button class="btn primary" id="yesBtn">Yes 💖</button>
+      <button class="btn soft" id="noBtn">No</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen 5: Final -->
+
+<section class="screen">
+  <h1>Yay!!! 💖</h1>
+  <p>You just made me the happiest person today.</p>
+  <div class="hearts" id="hearts"></div>
+</section>
+
+</div>
+
+<!-- Full screen couple photo -->
+
+<div class="fullReveal" id="fullReveal">
+  <div class="frame">
+    <img src="together.jpg" alt="Together">
+  </div>
+  <button class="btn primary" id="continueBtn" style="position:absolute;bottom:40px;">
+    Fire 💖
+  </button>
+</div>
+
+<script>
+const screens = document.querySelectorAll(".screen");
+let current = 0;
+
+function showScreen(i){
+  screens[current].classList.remove("active");
+  current = i;
+  screens[current].classList.add("active");
+}
+
+document.querySelectorAll(".next").forEach(btn=>{
+  btn.onclick = () => showScreen(current+1);
+});
+
+/* full photo reveal */
+const reveal = document.getElementById("fullReveal");
+document.getElementById("seeTogether").onclick = ()=>{
+  reveal.classList.add("show");
+};
+
+document.getElementById("continueBtn").onclick = ()=>{
+  reveal.classList.remove("show");
+  showScreen(3);
+};
+
+/* NO button logic */
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const wrap = document.getElementById("questionWrap");
+let noCount = 0;
+
+function dodgeNo(){
+  const wrapRect = wrap.getBoundingClientRect();
+  const btnRect = noBtn.getBoundingClientRect();
+
+  noBtn.style.position = "absolute";
+
+  const padding = 10;
+  const maxX = wrapRect.width - btnRect.width - padding;
+  const maxY = wrapRect.height - btnRect.height - padding;
+
+  const x = padding + Math.random() * maxX;
+  const y = padding + Math.random() * maxY;
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  noCount++;
+  const scale = Math.min(1 + noCount * 0.06, 1.5);
+  yesBtn.style.transform = `scale(${scale})`;
+}
+
+noBtn.onmouseenter = dodgeNo;
+noBtn.ontouchstart = e => {
+  e.preventDefault();
+  dodgeNo();
+};
+
+yesBtn.onclick = ()=>{
+  showScreen(4);
+  startHearts();
+};
+
+/* hearts animation */
+function startHearts(){
+  const container = document.getElementById("hearts");
+  setInterval(()=>{
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.textContent = "💖";
+    heart.style.left = Math.random()*100 + "%";
+    container.appendChild(heart);
+    setTimeout(()=>heart.remove(),3000);
+  },300);
+}
+</script>
+
+</body>
+</html>
